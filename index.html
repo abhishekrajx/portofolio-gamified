@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abhishek Raj: Player One</title>
+<meta name="claude:search" content="A black and white retro video game portfolio for Abhishek Raj. Projects appear as game levels and skills as collectible power-ups, with big pixel type and scroll animations.">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#000;--paper:#fff;--pop:#ffe600;box-sizing:border-box;color-scheme:light dark;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:18px/1.5 'Pixelify Sans',monospace;overflow-x:hidden}
+h1,h2,h3,.big{font-family:'Jersey 10',Impact,sans-serif;font-weight:400;line-height:.85}
+section,header,footer{padding:64px max(20px,calc(50% - 360px))}
+h2{font-size:clamp(56px,14vw,96px);margin-bottom:28px}
+.dark{background:var(--ink);color:var(--paper)}
+header{min-height:92vh;display:flex;flex-direction:column;justify-content:center;gap:22px;background:radial-gradient(#fff3 1.5px,transparent 2px) 0 0/22px 22px var(--ink);color:var(--paper)}
+h1{font-size:clamp(88px,27vw,210px);text-shadow:6px 6px 0 var(--ink),10px 10px 0 var(--pop)}
+.hero{width:72px;height:72px;shape-rendering:crispEdges;animation:hop 1s steps(2) infinite}
+@keyframes hop{50%{transform:translateY(-12px)}}
+a.btn{align-self:flex-start;display:inline-block;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--pop);padding:12px 22px;font:700 20px 'Pixelify Sans',monospace;text-decoration:none;transition:.12s}
+a.btn:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--pop)}
+.map{display:grid;gap:56px}
+.level{position:relative;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:20px;background:var(--paper);color:var(--ink);transition:background .2s,color .2s,box-shadow .2s,opacity .5s,transform .5s steps(6)}
+.level:not(:last-child)::after{content:"";position:absolute;left:36px;top:calc(100% + 12px);height:44px;border-left:8px dotted var(--ink)}
+.level h3{font-size:clamp(40px,10vw,60px);margin:6px 0 10px}
+.level .big{font-size:26px;display:flex;justify-content:space-between;gap:10px}
+.tags{margin-top:12px;font-weight:700}
+@media(hover:hover){.level:hover{background:var(--ink);color:var(--paper);box-shadow:12px 12px 0 var(--pop)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}
+.power{font:inherit;color:inherit;background:none;border:3px solid;padding:16px 10px;cursor:pointer;text-align:left;min-height:138px;transition:opacity .5s,transform .2s steps(3),background .15s}
+.power b{display:block;font:400 34px/1 'Jersey 10',Impact,sans-serif;margin-bottom:10px}
+.bar{display:flex;gap:4px;margin:8px 0}.bar i{height:14px;flex:1;border:2px solid}.bar i.on{background:currentColor}
+.power:hover{transform:translateY(-6px) rotate(-2deg)}
+.power.got{background:var(--pop);color:var(--ink);border-color:var(--pop)}
+:focus-visible{outline:4px dashed var(--pop);outline-offset:4px}
+.hud{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);border:3px solid var(--paper);padding:4px 12px;font:24px 'Jersey 10',Impact,sans-serif;z-index:5}
+.hide{opacity:0;transform:translateY(40px)}
+footer{display:flex;flex-direction:column;gap:20px;padding-bottom:110px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg class="hero" viewBox="0 0 8 8" fill="#fff" aria-hidden="true"><path d="M2 0h4v1h1v3H6v1h1v2H6V6H5v2H4V6H3v2H2V6H1v1H0V5h2V4H1V1h1zM2 2v1h1V2zm3 0v1h1V2z"/></svg>
+<h1 id="name"></h1>
+<p id="tagline"></p>
+<a class="btn" href="#levels">Press start</a>
+</header>
+<main>
+<section id="levels"><h2>Select level</h2><div class="map" id="map"></div></section>
+<section class="dark"><h2>Power-ups</h2><p style="margin-bottom:24px">Tap one to collect it. The blocks show how far I’ve got.</p><div class="grid" id="grid"></div></section>
+<footer><h2 id="endTitle" style="margin:0"></h2><p id="endText"></p><a class="btn" id="git" target="_blank" rel="noopener"></a></footer>
+</main>
+<div class="hud" aria-live="polite" id="score"></div>
+
+<script>
+/* ===== EDIT YOUR TEXT HERE ===== */
+const ME = {
+  name: "Abhishek Raj",
+  tagline: "First-year B.Tech CSE student at SRM University-AP, class of 2030. Looking for internships.",
+  endTitle: "Continue?",
+  endText: "Add me to your team for an internship.",
+  githubLabel: "Visit my GitHub",
+  github: "https://github.com/abhishekrajx",
+  // [title, description, tools or type, status]
+  levels: [
+    ["MessMate", "A campus mess and food management system that runs in the console. Built by a team of three.", "C", "Cleared"],
+    ["Bill Predictor", "Estimates an electricity bill using linear regression.", "Machine learning", "Cleared"],
+    ["DRRA", "Disaster Recovery Resources Allocation, a hackathon project.", "Hackathon", "Bonus stage"],
+    ["Task Managers", "Android practice apps: AppProto Task Manager and Noble Student Task Manager.", "Android", "Practice"],
+    ["Hackcheatcode", "An AI platform that takes a hackathon problem statement to ideas, code and slides.", "AI web app", "In progress"]
+  ],
+  // [skill, blocks out of 5, label]
+  skills: [
+    ["C", 3, "Intermediate"], ["Python", 2, "Basic"], ["Java", 1, "Beginner"],
+    ["Git & GitHub", 1, "Learning"], ["HTML, CSS, JS", 1, "Starting out"],
+    ["ML basics", 1, "Regression, decision trees"]
+  ]
+};
+/* ===== END OF EDITABLE TEXT ===== */
+
+const $ = id => document.getElementById(id);
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+for (const k of ["name", "tagline", "endTitle", "endText"]) $(k).textContent = ME[k];
+$("git").textContent = ME.githubLabel; $("git").href = ME.github;
+
+ME.levels.forEach(([title, desc, tools, status], i) => {
+  const card = make("article", "level"), top = make("div", "big");
+  top.append(make("span", "", "Level " + (i + 1)), make("span", "", status));
+  card.append(top, make("h3", "", title), make("p", "", desc), make("p", "tags", tools));
+  $("map").append(card);
+});
+
+let got = 0;
+const score = () => $("score").textContent = got === ME.skills.length ? "All power-ups collected!" : "Power-ups " + got + "/" + ME.skills.length;
+ME.skills.forEach(([skill, n, label]) => {
+  const b = make("button", "power"), bar = make("span", "bar");
+  b.setAttribute("aria-pressed", "false");
+  for (let i = 0; i < 5; i++) bar.append(make("i", i < n ? "on" : ""));
+  b.append(make("b", "", skill), bar, make("span", "", label));
+  b.onclick = () => { const on = b.classList.toggle("got"); b.setAttribute("aria-pressed", on); got += on ? 1 : -1; score(); };
+  $("grid").append(b);
+});
+score();
+
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("hide"); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll("h2,.level,.power").forEach(e => { e.classList.add("hide"); io.observe(e); });
+}
+</script>
+</body>
+</html>
